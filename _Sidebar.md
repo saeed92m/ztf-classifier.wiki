@@ -2,38 +2,35 @@
 
 **Astronomical Data Analysis & Discovery Platform**
 
----
+## Language / زبان
+- [[Home]] — English
+- [[Home-FA]] — فارسی
 
-## Start here
+## Start here / شروع
+- [[Home]] / [[Home-FA]]
+- [[Architecture]] / [[Architecture-FA]]
+- [Roadmap & Project Progress (Diagrams)](Roadmap-&-Project-Progress-%5BDiagrams%5D) / [فارسی](Roadmap-&-Project-Progress-%5BDiagrams%5D-FA)
 
-- [[Home]]
-- [[Architecture]]
-- [Roadmap & Project Progress (Diagrams)](Roadmap-&-Project-Progress-%5BDiagrams%5D)
+## Scientific pipeline / خط لولهٔ علمی
+- [[Scientific Data Pipeline]] / [[Scientific-Data-Pipeline-FA]]
+- [[Scientific Feature Engine]] / [[Scientific-Feature-Engine-FA]]
+- [[Time-Series & Light-Curve Analysis]] / [[Time-Series-&-Light-Curve-Analysis-FA]]
+- [[Machine Learning & Classification]] / [[Machine-Learning-&-Classification-FA]]
+- [[Uncertainty, Calibration & OOD]] / [[Uncertainty,-Calibration-&-OOD-FA]]
 
-## Scientific pipeline
+## Runtime and product / اجرا و محصول
+- [[Scientific Analysis Workbench]] / [[Scientific-Analysis-Workbench-FA]]
+- [[API]] / [[API-FA]]
+- [[Application Services]] / [[Application-Services-FA]]
+- [[Durable Jobs & Worker]] / [[Durable-Jobs-&-Worker-FA]]
+- [[Production Inference & Model Registry]] / [[Production-Inference-&-Model-Registry-FA]]
 
-- [[Scientific Data Pipeline]]
-- [[Scientific Feature Engine]]
-- [[Time-Series & Light-Curve Analysis]]
-- [[Machine Learning & Classification]]
-- [[Uncertainty, Calibration & OOD]]
-
-## Runtime and product
-
-- [[Scientific Analysis Workbench]]
-- [[API]]
-- [[Application Services]]
-- [[Durable Jobs & Worker]]
-- [[Production Inference & Model Registry]]
-
-## Scientific quality
-
-- [[Reproducibility & Provenance]]
-- [[Evaluation & Benchmarking]]
-- [[Testing & Quality]]
+## Scientific quality / کیفیت علمی
+- [[Reproducibility & Provenance]] / [[Reproducibility-&-Provenance-FA]]
+- [[Evaluation & Benchmarking]] / [[Evaluation-&-Benchmarking-FA]]
+- [[Testing & Quality]] / [[Testing-&-Quality-FA]]
 
 ## Repository references
-
 - [Source repository](https://github.com/saeed92m/ztf-classifier)
 - [README and release status](https://github.com/saeed92m/ztf-classifier#readme)
 - [CPVS discrepancy report contract](https://github.com/saeed92m/ztf-classifier/blob/main/docs/CPVS_DISCREPANCY_REPORT.md)
