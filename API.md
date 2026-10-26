@@ -1,466 +1,78 @@
-Testing & Quality
-Overview
-
-Testing & Quality defines the engineering and scientific verification strategy of the ZTF Classifier platform.
-
-The platform contains multiple layers with different correctness requirements.
-
-A passing unit test does not by itself establish scientific validity, while a good scientific benchmark result does not establish software correctness.
+# API
 
-The testing architecture therefore validates both:
+## Purpose and boundary
 
-software behavior
-scientific contracts
-Testing Architecture
-                 Testing & Quality
-                         │
-        ┌────────────────┼────────────────┐
-        ▼                ▼                ▼
-   Unit Tests      Integration Tests   Scientific Tests
-        │                │                │
-        ▼                ▼                ▼
-   Components       Subsystems       Scientific Contracts
-        │                │                │
-        └────────────────┼────────────────┘
-                         ▼
-                    System Tests
-                         │
-                         ▼
-                    CI / Quality
-Testing Layers
-Unit Tests
+The HTTP API is a versioned transport adapter around the application services. It must not own scientific inference logic, model artifact-loading rules, feature semantics, or provenance construction. The CLI, API, worker, and future desktop interface should reuse the same application/scientific contracts.
 
-Validate isolated components.
+**Canonical source:** [API v1 contract](https://github.com/saeed92m/ztf-classifier/blob/main/docs/api/API_V1.md). This Wiki page is a navigational overview; endpoint schemas and behavior must be changed in the source contract and implementation together.
 
-Examples include:
+## Server configuration
 
-feature calculations
-schema validation
-preprocessing
-model wrappers
-checksum utilities
-job-store operations
-
-Unit tests should be deterministic and fast.
+The current API contract documents these environment variables:
 
-Domain and Contract Tests
+- `ZTF_API_REGISTRY_DIR` — filesystem model registry visible to the server.
+- `ZTF_API_DEFAULT_MODEL_VERSION` — optional default registered model.
+- `ZTF_API_KEY` — optional bearer credential for versioned `/v1/` endpoints when configured.
+- `ZTF_API_OBSERVATION_CACHE_DIR` — server-side observation cache directory.
+- `ZTF_API_JOB_STORE` — SQLite path for durable analysis jobs.
 
-Domain-level tests verify explicit scientific and application contracts.
+Clients must not submit arbitrary artifact or registry filesystem paths. Never expose secrets or internal exception text in responses or logs.
 
-Examples include:
+## Endpoint groups
 
-observation validation
-feature schema compatibility
-class mappings
-job lifecycle rules
-result structure
-provenance propagation
-
-These tests protect architectural boundaries.
-
-Scientific Feature Tests
-
-The Scientific Feature Engine requires explicit tests for:
-
-feature correctness
-schema membership
-deterministic generation
-missing-data behavior
-insufficient-observation behavior
-multi-band handling
-backend identity
-feature provenance
-normalized-input checksum generation
-
-Feature tests are particularly important because a small numerical or semantic change can alter downstream model behavior.
-
-Model Tests
-
-Production model testing should verify:
-
-artifact loading
-feature compatibility
-class ordering
-preprocessing
-probability generation
-calibration
-conformal diagnostics
-OOD diagnostics
-artifact provenance
-
-The frozen production model must remain compatible with its validated feature contract.
-
-Data Pipeline Tests
-
-Data tests should cover:
-
-source acquisition
-validation
-normalization
-missing values
-invalid observations
-photometric metadata
-temporal ordering
-persistence formats
-ingestion diagnostics
-
-The objective is to prevent malformed or semantically invalid observations from silently entering scientific execution.
-
-Application Service Tests
-
-Application Services should be tested independently from transport layers.
-
-Tests should verify:
-
-object analysis
-observation workflows
-batch operations
-scientific orchestration
-dependency injection
-result assembly
-provenance propagation
-error handling
-
-The same application behavior should remain reusable by API, CLI, and worker execution.
-
-Job and Worker Tests
-
-Durable Jobs & Worker testing should verify:
-
-job creation
-queued state
-atomic claiming
-running state
-successful completion
-failed completion
-persistence
-concurrent claim behavior
-result persistence
-failure persistence
-worker drain behavior
-process exit semantics
-
-The worker must not execute the same queued job concurrently merely because multiple workers observe the queue.
-
-API Tests
-
-API tests should verify:
-
-endpoint availability
-HTTP methods
-request validation
-response schemas
-status codes
-error behavior
-model endpoint
-prediction endpoint
-batch endpoint
-object analysis
-observations
-job creation
-job status
-health
-readiness
-
-API tests should also verify that route handlers delegate to the correct application services.
-
-Workbench Tests
-
-Workbench testing should cover:
-
-page rendering
-navigation
-object views
-light curves
-probability displays
-uncertainty displays
-OOD displays
-provenance
-job states
-responsive layouts
-themes
-error states
-empty states
-
-Scientific values displayed by the Workbench must match the underlying API result.
-
-Reproducibility Tests
-
-Reproducibility functionality should be verified through:
-
-checksum generation
-checksum validation
-artifact manifests
-model identity
-feature identity
-normalized-input identity
-provenance propagation
-deterministic execution
-
-A reproducibility record should be generated by software rather than manually assembled after an experiment.
-
-Integration Testing
-
-Integration tests validate subsystem boundaries.
-
-Important paths include:
-
-Data Source
-   ↓
-Data Pipeline
-   ↓
-Feature Engine
-   ↓
-Production Model
-   ↓
-Scientific Result
-
-and:
-
-API
-   ↓
-Application Service
-   ↓
-Job Store
-   ↓
-Worker
-   ↓
-Scientific Executor
-   ↓
-Persisted Result
-
-These tests identify errors that isolated unit tests cannot detect.
+The API v1 contract currently documents:
 
-End-to-End Testing
-
-End-to-end tests should exercise representative complete workflows.
-
-A typical object-analysis path is:
-
-Object identifier
-      ↓
-Observation acquisition
-      ↓
-Validation / normalization
-      ↓
-Feature generation
-      ↓
-Production inference
-      ↓
-Calibration / uncertainty
-      ↓
-OOD diagnostics
-      ↓
-Result persistence
-      ↓
-API / Workbench presentation
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/health` | Liveness |
+| `GET` | `/ready` | Model-registry readiness |
+| `GET` | `/v1/model` | Default model metadata |
+| `GET` | `/v1/features/backends` | Feature backend metadata |
+| `POST` | `/v1/predict` | Synchronous inference |
+| `POST` | `/v1/batch` | Multi-row inference |
+| `GET` | `/v1/objects/{oid}` | Normalized object summary |
+| `GET` | `/v1/objects/{oid}/observations` | Normalized observation stream |
+| `POST` | `/v1/objects/{oid}/analysis` | Source-backed object analysis |
+| `POST` | `/v1/objects/{oid}/jobs` | Durable analysis job submission |
+| `GET` | `/v1/jobs` | Bounded job listing |
+| `GET` | `/v1/jobs/{job_id}` | Job state |
+| `GET` | `/v1/jobs/{job_id}/result` | Canonical job result |
+| `GET` | `/v1/results/{result_id}` | Durable result by stable ID |
+| `GET` | `/v1/objects/{oid}/results/latest` | Latest durable result for an object |
+| `GET` | `/v1/catalog/results` | Paginated scientific catalog query |
+| `GET` | `/v1/catalog/results.csv` | Deterministic catalog CSV export |
+| `GET` | `/v1/results/{result_id}/report` | Deterministic Markdown report |
 
-The objective is to validate that the complete platform preserves scientific and application contracts.
+The live OpenAPI schema generated by FastAPI and the canonical contract are authoritative if this summary becomes stale.
 
-Regression Testing
+## Response and error contract
 
-Regression tests protect previously validated behavior against future changes.
+Responses preserve model identity and family, calibrated probabilities when available, conformal/OOD diagnostics when available, diagnostic status, model provenance, and warnings. Public provenance must not leak internal filesystem paths.
 
-Important regression targets include:
+The documented error envelope contains:
 
-frozen model compatibility
-42-feature v0.2 contract
-class ordering
-probability semantics
-feature schemas
-API contracts
-job lifecycle
-provenance
-artifact integrity
+- `code` — stable machine-readable identifier;
+- `message` — safe human-readable message;
+- `request_id` — propagated/generated request correlation identifier;
+- `details` — structured validation information where applicable.
 
-A regression should be treated as a scientific or engineering change requiring explicit diagnosis, not merely as a test failure to suppress.
+Errors must distinguish invalid requests, unavailable model configuration, missing model versions, empty datasets, and inference failures. Do not silently turn an execution failure into a valid-looking scientific prediction.
 
-Numerical Testing
+## Durable jobs and worker
 
-Scientific software requires numerical tolerance-aware testing.
+The API persists object-analysis requests as durable SQLite jobs. The documented state vocabulary is `queued`, `running`, `succeeded`, and `failed`. Claims must be atomic; executor exceptions are converted to stable errors and persisted without exposing raw exception text.
 
-Tests should distinguish between:
-
-exact structural equality
-floating-point equality within tolerance
-deterministic reproducibility
-statistically expected behavior
+Canonical reference: [Persistent Analysis Job Worker](https://github.com/saeed92m/ztf-classifier/blob/main/docs/api/ANALYSIS_JOB_WORKER.md).
 
-Numerical tolerances should be explicit and justified by the scientific operation.
-
-Failure-Path Testing
-
-Quality testing must include failure paths.
-
-Examples include:
-
-invalid observations
-missing observations
-insufficient data
-unavailable source
-malformed request
-incompatible feature schema
-missing model artifact
-corrupted artifact
-worker failure
-persistence failure
+## Scientific and security invariants
 
-A system is not production-ready merely because its successful path works.
+- Select models by an explicit server-side registry version or documented selection mode.
+- Preserve source, object, feature schema, model/artifact, and result provenance.
+- Do not fabricate observations or features when acquisition/validation fails.
+- Keep OOD diagnostics, classification probabilities, conformal outputs, and scientific anomaly evidence distinct.
+- Treat exported reports/catalogs as derived views, not independent ground truth.
+- Keep request validation, bounded pagination/exports, stable errors, and configured authentication consistent with current implementation.
 
-CI Quality Gates
-
-Continuous integration should validate the repository before changes are accepted.
+## Change policy
 
-Relevant quality gates include:
-
-dependency installation
-static validation where configured
-unit tests
-integration tests
-scientific contract tests
-API tests
-regression tests
-
-CI failures should be investigated according to their actual failure mode rather than bypassed.
-
-Test Determinism
-
-Tests should be deterministic whenever practical.
-
-Determinism requires control of:
-
-random seeds
-synthetic inputs
-fixture data
-model artifacts
-external dependencies
-execution order
-
-Tests depending on external astronomical services should be isolated from the deterministic core test suite where practical.
-
-Test Fixtures
-
-Fixtures should represent scientifically meaningful conditions.
-
-Examples include:
-
-valid light curves
-sparse observations
-multi-band observations
-missing values
-malformed observations
-known feature vectors
-production model artifacts
-representative job states
-
-Fixtures should be versioned or otherwise traceable when their scientific meaning affects test interpretation.
-
-Quality Beyond Tests
-
-Tests are necessary but not sufficient.
-
-Platform quality also depends on:
-
-scientific validity
-documented assumptions
-reproducibility
-benchmark performance
-data quality
-model provenance
-operational reliability
-clear failure semantics
-
-Therefore quality should be understood as a layered property:
-
-Software correctness
-+
-Scientific correctness
-+
-Reproducibility
-+
-Operational reliability
-=
-Platform quality
-Test Pyramid
-
-The project should maintain an appropriate distribution of test types.
-
-             End-to-End
-                /\
-               /  \
-          Integration
-             /      \
-            /        \
-        Unit / Contract
-
-Fast isolated tests should provide the foundation, while more expensive integration and end-to-end tests verify subsystem behavior.
-
-Scientific Quality
-
-Scientific quality requires more than implementation correctness.
-
-Important questions include:
-
-Are the input observations valid?
-Are features scientifically meaningful?
-Is the model compatible with the feature representation?
-Are probabilities appropriately interpreted?
-Are OOD cases identified?
-Are benchmark labels sufficiently reliable?
-Are limitations documented?
-Is the result reproducible?
-
-These questions complement conventional software testing.
-
-Release Verification
-
-Before a production-oriented release, verification should include:
-
-repository integrity
-dependency installation
-complete test suite
-model artifact validation
-feature/model compatibility
-API validation
-worker validation
-provenance validation
-benchmark/regression checks
-documentation consistency
-
-The release should identify both software and scientific baselines.
-
-Quality Principles
-Test contracts, not only implementations.
-Validate scientific behavior separately from software behavior.
-Protect immutable baselines with regression tests.
-Test failure paths explicitly.
-Keep deterministic tests deterministic.
-Verify subsystem boundaries through integration tests.
-Treat provenance as testable functionality.
-Do not confuse benchmark performance with scientific truth.
-Do not bypass failing quality gates without understanding the cause.
-Keep testing aligned with architectural evolution.
-Platform Role
-
-Testing & Quality provides the verification framework for the entire platform.
-
-It connects:
-
-Implementation
-     │
-     ▼
-Contracts
-     │
-     ▼
-Scientific Validation
-     │
-     ▼
-Integration
-     │
-     ▼
-Operational Verification
-     │
-     ▼
-Release Confidence
-
-The result is a platform whose scientific capabilities, application services, APIs, asynchronous execution, and reproducibility mechanisms can evolve without losing their validated contracts.
+Update this page when the canonical API contract changes. Endpoint, schema, state-name, authentication, or error-contract changes require corresponding implementation and regression tests. Do not treat this summary as an independent API specification.

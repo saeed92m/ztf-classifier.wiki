@@ -4,36 +4,36 @@
 
 ---
 
-## Documentation
+## Start here
 
-* [[Home]]
-* [[Architecture]]
+- [[Home]]
+- [[Architecture]]
+- [Roadmap & Project Progress (Diagrams)](Roadmap-&-Project-Progress-%5BDiagrams%5D)
 
-## Scientific Layers
+## Scientific pipeline
 
-* [[Scientific Data Pipeline]]
-* [[Scientific Feature Engine]]
-* [[Time-Series & Light-Curve Analysis]]
-* [[Machine Learning & Classification]]
-* [[Uncertainty, Calibration & OOD]]
+- [[Scientific Data Pipeline]]
+- [[Scientific Feature Engine]]
+- [[Time-Series & Light-Curve Analysis]]
+- [[Machine Learning & Classification]]
+- [[Uncertainty, Calibration & OOD]]
 
-## Platform
+## Runtime and product
 
-* [[Production Inference & Model Registry]]
-* [[Application Services]]
-* [[Durable Jobs & Worker]]
-* [[API]]
-* [[Scientific Analysis Workbench]]
+- [[Scientific Analysis Workbench]]
+- [[API]]
+- [[Application Services]]
+- [[Durable Jobs & Worker]]
+- [[Production Inference & Model Registry]]
 
-## Engineering
+## Scientific quality
 
-* [[Reproducibility & Provenance]]
-* [[Evaluation & Benchmarking]]
-* [[Testing & Quality]]
+- [[Reproducibility & Provenance]]
+- [[Evaluation & Benchmarking]]
+- [[Testing & Quality]]
 
----
+## Repository references
 
-### Project
-
-* [[Repository](https://github.com/saeed92m/ztf-classifier)](https://github.com/saeed92m/ztf-classifier)
-* [[README](https://github.com/saeed92m/ztf-classifier#readme)](https://github.com/saeed92m/ztf-classifier#readme)
+- [Source repository](https://github.com/saeed92m/ztf-classifier)
+- [README and release status](https://github.com/saeed92m/ztf-classifier#readme)
+- [CPVS discrepancy report contract](https://github.com/saeed92m/ztf-classifier/blob/main/docs/CPVS_DISCREPANCY_REPORT.md)

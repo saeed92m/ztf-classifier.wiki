@@ -2,151 +2,111 @@
 
 ## Astronomical Data Analysis & Discovery Platform
 
-ZTF Classifier is a cross-platform, CPU-first astronomical data analysis and discovery platform built around ZTF data and designed for reproducible scientific workflows.
+ZTF Classifier is a CPU-first platform for reproducible analysis of Zwicky Transient Facility (ZTF) data. The scientific core supports a frozen classification baseline and is being extended toward a broader, cross-platform astronomical analysis and discovery product.
 
-The platform integrates astronomical data ingestion, validation and quality control, scientific feature generation, time-series analysis, machine-learning classification, anomaly and out-of-distribution diagnostics, object-level analysis, automated discovery workflows, scientific provenance, and production inference into a unified system.
+## Product and release boundary
 
----
+- **Current immutable release:** `v1.0.1` (see the [release](https://github.com/saeed92m/ztf-classifier/releases/tag/v1.0.1)).
+- **Frozen scientific baseline:** v0.2.0; preserve its 42-feature contract and artifact compatibility.
+- **Benchmark interpretation:** the documented 150-object, 15-class ALeRCE benchmark uses reference labels, not independent physical ground truth.
+- **Product direction:** a self-contained Windows/macOS/Linux desktop experience is a roadmap goal. Do not infer that every planned GUI, ingestion adapter, discovery, or review feature is already shipped.
+- **Scientific validation:** software CI and scientific validation are separate gates. The claim-specific CPVS historical selection-rule reconstruction remains unresolved.
 
-## Platform
+For current code, installation, CLI usage, API endpoints, and release notes, use the [main repository README](https://github.com/saeed92m/ztf-classifier#readme).
 
-The platform is organized around the following scientific and engineering capabilities:
-
-* **Data Pipeline** — ingestion, normalization, validation, quality control, and source diagnostics.
-* **Scientific Feature Engine** — extensible generation of scientifically meaningful features with explicit schemas and provenance.
-* **Time-Series Analysis** — analysis of astronomical light curves and temporal behavior.
-* **Object Analysis** — source-backed analysis of individual astronomical objects and their observations.
-* **Machine Learning** — classification, calibrated probabilities, model inference, and model provenance.
-* **OOD & Anomaly Detection** — diagnostics for unusual or distribution-shifted observations.
-* **Automated Discovery** — workflows for identifying objects and behaviors requiring further scientific analysis.
-* **Production Services** — API, durable jobs, worker execution, batch inference, and operational interfaces.
-* **Scientific Workbench** — interactive presentation and exploration of analysis results.
-* **Reproducibility** — versioned datasets, models, features, software, artifacts, and execution provenance.
-
----
-
-## Architecture
-
-The platform follows a layered architecture:
+## Architecture at a glance
 
 ```text
-Presentation
-    │
-    ├── Scientific Workbench
-    ├── HTTP API
-    └── CLI
-          │
-          ▼
-Application Services
-          │
-          ▼
-Domain & Scientific Execution
-          │
-          ├── Data Processing
-          ├── Feature Generation
-          ├── Time-Series Analysis
-          ├── ML Inference
-          ├── OOD / Anomaly Analysis
-          └── Discovery Workflows
-          │
-          ▼
-Infrastructure
-          │
-          ├── Persistence
-          ├── Model / Artifact Registry
-          ├── External Data Sources
-          └── Reproducibility Metadata
+Desktop GUI / CLI / HTTP API
+             |
+             v
+     Application Services
+             |
+             v
+      Stable Core Contracts
+             |
+             v
+        Scientific Core
+             |
+       +-----+------+
+       |            |
+       v            v
+Data / Features   Models / Diagnostics
+       |            |
+       +-----+------+
+             v
+     Results + Provenance
+             |
+             v
+   Scientific review / export
 ```
 
----
+The presentation layer must not bypass scientific validation, mutate model artifacts directly, or invent values when data are unavailable.
 
-## Scientific Workflow
+## Scientific workflow
 
-The general analysis lifecycle is:
+1. Acquire data from a documented source.
+2. Validate, normalize, and quality-control observations.
+3. Preserve source IDs and row-to-object lineage.
+4. Generate features under a versioned feature contract.
+5. Run the explicitly selected production model and available diagnostics.
+6. Persist results with model, schema, and source provenance.
+7. Evaluate outputs against an explicit reference and validation protocol.
+8. Export reports without confusing candidate prioritization with scientific truth.
 
-```text
-Astronomical Source Data
-        ↓
-Ingestion
-        ↓
-Validation & Quality Control
-        ↓
-Normalization
-        ↓
-Scientific Feature Generation
-        ↓
-Time-Series / Object Analysis
-        ↓
-Classification & Diagnostics
-        ↓
-Discovery / Scientific Interpretation
-        ↓
-Persisted Results + Provenance
-```
+## Documentation map
 
-Each stage is designed to remain independently testable and extensible.
+### Platform and data
 
----
+- [[Architecture]]
+- [[Scientific Data Pipeline]]
+- [[Scientific Feature Engine]]
+- [[Time-Series & Light-Curve Analysis]]
+- [[Machine Learning & Classification]]
+- [[Uncertainty, Calibration & OOD]]
 
-## Documentation Map
+### Runtime and interfaces
 
-Detailed documentation will be organized into the following areas:
+- [[API]]
+- [[Application Services]]
+- [[Durable Jobs & Worker]]
+- [[Production Inference & Model Registry]]
+- [[Scientific Analysis Workbench]]
 
-### Scientific Platform
+### Scientific quality and engineering
 
-* [[Platform Architecture](https://chatgpt.com/c/Architecture)](Architecture)
-* [[Scientific Data Pipeline](https://chatgpt.com/c/Data-Pipeline)](Data-Pipeline)
-* [[Scientific Feature Engine](https://chatgpt.com/c/Scientific-Feature-Engine)](Scientific-Feature-Engine)
-* [[Time-Series Analysis](https://chatgpt.com/c/Time-Series-Analysis)](Time-Series-Analysis)
-* [[Object & Transient Analysis](https://chatgpt.com/c/Object-Analysis)](Object-Analysis)
-* [[Automated Discovery](https://chatgpt.com/c/Automated-Discovery)](Automated-Discovery)
+- [[Reproducibility & Provenance]]
+- [[Evaluation & Benchmarking]]
+- [[Testing & Quality]]
+- [Roadmap & Project Progress (Diagrams)](Roadmap-&-Project-Progress-%5BDiagrams%5D)
 
-### Machine Learning
+## Scientific baseline and interpretation
 
-* [[Machine Learning & Classification](https://chatgpt.com/c/Machine-Learning)](Machine-Learning)
-* [[OOD & Anomaly Detection](https://chatgpt.com/c/OOD-and-Anomaly-Detection)](OOD-and-Anomaly-Detection)
+The v0.2.0 scientific baseline is a compatibility boundary, not a permanent limit on future feature development. New features or analysis modes require explicit schema/versioning, regression tests, provenance, leakage controls, and scientific validation before they can be described as validated.
 
-### Data & Infrastructure
+Keep the following evidence layers separate:
 
-* [[Data Sources & Surveys](https://chatgpt.com/c/Data-Sources)](Data-Sources)
-* [[API & Worker](https://chatgpt.com/c/API-and-Worker)](API-and-Worker)
-* [[Scientific Analysis Workbench](https://chatgpt.com/c/Scientific-Workbench)](Scientific-Workbench)
+- independent labeled ground truth;
+- external catalog/cross-match evidence;
+- independent classifier/reference predictions;
+- raw/source-backed observations;
+- internal predictions and diagnostics.
 
-### Engineering & Reproducibility
+OOD is not automatically a scientific anomaly. Discovery ranking prioritizes follow-up; it is not a probability of scientific truth. Human feedback must not silently become ground truth.
 
-* [[Reproducibility & Provenance](https://chatgpt.com/c/Reproducibility)](Reproducibility)
-* [[Development Guide](https://chatgpt.com/c/Development-Guide)](Development-Guide)
-* [[Testing & Validation](https://chatgpt.com/c/Testing-and-Validation)](Testing-and-Validation)
-* [[Release & Versioning](https://chatgpt.com/c/Release-and-Versioning)](Release-and-Versioning)
+## CPVS validation status
 
----
+Historical project records reported 781,602 parent rows, 730,184 published unique reference IDs, 741,786 reconstructed candidates, 11,602 candidate-only IDs, and zero published-only IDs. These figures must be reverified from versioned artifacts before being treated as current measurements. The candidate-only report is a diagnostic/triage tool, not a resolution of the publisher's historical selection semantics. Zero published-only IDs does not explain the excess candidates. Keep the claim-specific scientific gate blocked until the discrepancy has a reproducible root cause.
 
-## Scientific Baseline
+See the [CPVS discrepancy report specification](https://github.com/saeed92m/ztf-classifier/blob/main/docs/CPVS_DISCREPANCY_REPORT.md) and the [scientific validation benchmark contract](https://github.com/saeed92m/ztf-classifier/blob/main/docs/SCIENTIFIC_VALIDATION_BENCHMARK.md).
 
-The project maintains explicit version boundaries between historical scientific baselines and subsequent platform development.
+## Canonical technical references
 
-The immutable `v0.2.0` scientific baseline remains preserved while the platform evolves beyond the original classification-only scope.
-
-Historical model contracts remain reproducible and are treated separately from the extensible future scientific feature space.
-
----
-
-## Project Principles
-
-The platform is developed around four principles:
-
-1. **Scientific correctness** — analytical results must have explicit assumptions, contracts, and provenance.
-2. **Reproducibility** — datasets, models, features, software, and execution context must be traceable.
-3. **Extensibility** — scientific capabilities must be expandable without turning historical model contracts into permanent architectural limits.
-4. **Practical execution** — the platform should remain usable on CPU-first and heterogeneous computing environments.
-
----
-
-## Project Status
-
-The Wiki documents the architecture, scientific methodology, engineering contracts, and development practices of the evolving ZTF Classifier platform.
-
-For the current product overview, capabilities, installation, usage, API surface, and release information, see the repository [[README](https://chatgpt.com/)](../).
+- [v1 API contract](https://github.com/saeed92m/ztf-classifier/blob/main/docs/api/API_V1.md)
+- [Persistent analysis worker](https://github.com/saeed92m/ztf-classifier/blob/main/docs/api/ANALYSIS_JOB_WORKER.md)
+- [v1 product architecture](https://github.com/saeed92m/ztf-classifier/blob/main/docs/architecture/V1_PRODUCT_ARCHITECTURE.md)
+- [Testing strategy](https://github.com/saeed92m/ztf-classifier/blob/main/docs/TESTING_STRATEGY_CUMULATIVE_LEARNING.md)
+- [Production acceptance checklist](https://github.com/saeed92m/ztf-classifier/blob/main/docs/PRODUCTION_ACCEPTANCE_CHECKLIST.md)
 
 ---
 
